@@ -1,7 +1,7 @@
 import {createBrowserRouter} from "react-router-dom";
 import MainLayout from "../layouts/MainLayout.tsx";
-import MovieDetailsPage from "../pages/MovieDetailsPage.tsx";
-import MoviesBoxPages from "../pages/MoviesBoxPages.tsx";
+import MovieDetailsPage from "../pages/movie-details/MovieDetailsPage.tsx";
+import MoviesBoxPages from "../pages/movies/MoviesBoxPages.tsx";
 
 
 

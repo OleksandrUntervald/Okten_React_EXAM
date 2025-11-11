@@ -1,11 +1,9 @@
 import type { FC } from "react";
-import type { IMovie } from "../../modules/IMovieResponse.ts";
+import type { IMovie } from "../../../modules/IMovieResponse";
 import { Link, useNavigate } from "react-router-dom";
-import StarsRating from "./StarRating.tsx";
-import PosterPreview from "./PosterPreview.tsx";
-import GenreBadge from "./GenreBadge.tsx";
-import { useAppDispatch } from "../../redux/hooks/useAppDispatch.ts";
-import { genreSliceActions } from "../../redux/ganreSlice/ganreSlice.ts";
+import StarsRating from "../../../components/moviesComponent/StarRating";
+import PosterPreview from "../../../components/moviesComponent/PosterPreview";
+import GenreBadge from "../../../components/moviesComponent/GenreBadge";
 
 interface MoviesListCardComponentProps {
     movie: IMovie;
@@ -17,13 +15,19 @@ export const MoviesListCard: FC<MoviesListCardComponentProps> = ({ movie, genres
     const visibleGenres = movie.genre_ids?.slice(0, maxVisibleGenres) || [];
     const hiddenCount = (movie.genre_ids?.length || 0) - visibleGenres.length;
 
-    const dispatch = useAppDispatch();
     const navigate = useNavigate();
 
-    // Handle clicking a genre: updates Redux state and navigates to main page
+    // ✅ Клік по жанру — оновлюємо URL і переходимо на головну
     const handleGenreClick = (id: number) => {
-        dispatch(genreSliceActions.setSelectedGenre(id));
-        navigate("/");
+        // формуємо чистий URL із потрібними параметрами
+        const params = new URLSearchParams();
+        params.set("genre", String(id));
+        params.set("page", "1");
+
+        navigate({
+            pathname: "/",   // завжди переходимо на головну сторінку
+            search: `?${params.toString()}`, // додаємо параметри
+        });
     };
 
     return (
@@ -47,7 +51,7 @@ export const MoviesListCard: FC<MoviesListCardComponentProps> = ({ movie, genres
                         <GenreBadge key={id} name={genre} onClick={() => handleGenreClick(id)} />
                     ) : null;
                 })}
-                {hiddenCount > 0 && <GenreBadge name={`+${hiddenCount}`} />} {/* Show hidden count if needed */}
+                {hiddenCount > 0 && <GenreBadge name={`+${hiddenCount}`} />}
             </div>
 
             {/* Release date and Details button */}

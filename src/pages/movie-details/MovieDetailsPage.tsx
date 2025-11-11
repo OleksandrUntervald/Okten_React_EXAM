@@ -1,4 +1,4 @@
-import MovieDetails from "../components/moviesComponent/MovieDetails.tsx";
+import MovieDetails from "./components/MovieDetails.tsx";
 
 const MovieDetailsPage = () => {
 

@@ -1,45 +1,52 @@
 import { useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { useAppDispatch } from "../../redux/hooks/useAppDispatch.ts";
-import { useAppSelector } from "../../redux/hooks/useAppSelector.ts";
-import { loadMovieDetails, clearMovieDetails } from "../../redux/movieDetailsSlice/movieDetailsSlice.ts";
-import PosterPreview from "./PosterPreview.tsx";
-import StarsRating from "./StarRating.tsx";
-import GenreBadge from "./GenreBadge.tsx";
-import { genreSliceActions } from "../../redux/ganreSlice/ganreSlice.ts";
-import type { IMovie } from "../../modules/IMovieResponse.ts";
+import { useAppDispatch } from "../../../redux/hooks/useAppDispatch";
+import { useAppSelector } from "../../../redux/hooks/useAppSelector";
+import { loadMovieDetails, clearMovieDetails } from "../../../redux/movieDetailsSlice/movieDetailsSlice";
+import PosterPreview from "../../../components/moviesComponent/PosterPreview";
+import StarsRating from "../../../components/moviesComponent/StarRating";
+import GenreBadge from "../../../components/moviesComponent/GenreBadge";
+import type { IMovie } from "../../../modules/IMovieResponse";
 
 const MovieDetails = () => {
     const { id } = useParams<{ id: string }>();
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
-    const { movie, isLoading, error } = useAppSelector(state => state.movieDetailsSlice);
+    const { movie, isLoading, error } = useAppSelector((state) => state.movieDetailsSlice);
 
-    // Load movie details on mount and clear on unmount
+    // ✅ Завантаження деталей фільму
     useEffect(() => {
         if (id) dispatch(loadMovieDetails(Number(id)));
-        return () => { dispatch(clearMovieDetails()); };
+        return () => {
+            dispatch(clearMovieDetails());
+        };
     }, [id, dispatch]);
 
     if (isLoading) return <p className="text-center text-gray-400 py-10">Loading...</p>;
     if (error) return <p className="text-center text-red-400 py-10">{error}</p>;
     if (!movie) return <p className="text-center text-gray-400 py-10">Movie not found 😢</p>;
 
-    // Handle clicking on a genre: update Redux state and navigate to main page
-    const handleGenreClick = (id: number) => {
-        dispatch(genreSliceActions.setSelectedGenre(id));
-        navigate("/");
+    // ✅ Клік по жанру — перехід через query параметри
+    const handleGenreClick = (genreId: number) => {
+        const params = new URLSearchParams();
+        params.set("genre", String(genreId));
+        params.set("page", "1");
+
+        navigate({
+            pathname: "/", // завжди переходимо на головну
+            search: `?${params.toString()}`,
+        });
     };
 
-    // Prepare movie data for PosterPreview
+    // 🔹 Створюємо "спрощений" movie-об’єкт для PosterPreview
     const posterMovie: IMovie = {
         id: movie.id,
         title: movie.title,
         poster_path: movie.poster_path,
-        genre_ids: movie.genres.map(g => g.id),
+        genre_ids: movie.genres.map((g) => g.id),
         adult: false,
-        backdrop_path: '',
-        original_language: 'en',
+        backdrop_path: "",
+        original_language: "en",
         original_title: movie.title,
         overview: movie.overview,
         popularity: 0,
@@ -73,7 +80,7 @@ const MovieDetails = () => {
 
                         {/* Genre badges with click handling */}
                         <div className="flex flex-wrap gap-2 mb-4">
-                            {movie.genres.map(g => (
+                            {movie.genres.map((g) => (
                                 <GenreBadge key={g.id} name={g.name} onClick={() => handleGenreClick(g.id)} />
                             ))}
                         </div>

@@ -1,14 +1,16 @@
-import {configureStore} from "@reduxjs/toolkit";
-import {movieSliceReducer} from "./movieSlice/movieSlice.ts";
-import {genreSliceReducer} from "./ganreSlice/ganreSlice.ts";
-import {searchSliceReducer} from "./searchSlice/searchSlice.ts";
-import { movieDetailsSliceReducer} from "./movieDetailsSlice/movieDetailsSlice.ts";
+import { configureStore } from "@reduxjs/toolkit";
+import { movieSliceReducer } from "./movieSlice/movieSlice";
+import { genreSliceReducer } from "./genreSlice/genreSlice"; // 🔹 додай це
+import { movieDetailsSliceReducer } from "./movieDetailsSlice/movieDetailsSlice";
 
 export const store = configureStore({
-    reducer:{
+    reducer: {
         movieSlice: movieSliceReducer,
-        genreSlice: genreSliceReducer,
-        searchSlice: searchSliceReducer,
+        genreSlice: genreSliceReducer, // 🔹 і сюди додай
         movieDetailsSlice: movieDetailsSliceReducer,
-    }
-})
+    },
+});
+
+// 🔹 типізація для хуків
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
